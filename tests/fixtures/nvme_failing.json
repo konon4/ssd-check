@@ -1,0 +1,29 @@
+{
+  "device": {"name": "/dev/disk10", "type": "nvme", "protocol": "NVMe"},
+  "model_name": "FAKE NVME FAILING",
+  "serial_number": "FAIL0001",
+  "firmware_version": "BADFW01",
+  "nvme_total_capacity": 1000204886016,
+  "nvme_version": {"string": "1.4"},
+  "smart_status": {"passed": false},
+  "temperature": {"current": 82, "warning": 80, "critical": 85},
+  "nvme_smart_health_information_log": {
+    "critical_warning": 5,
+    "temperature": 82,
+    "available_spare": 3,
+    "available_spare_threshold": 10,
+    "percentage_used": 95,
+    "data_units_read": 500000000,
+    "data_units_written": 1800000000,
+    "host_reads": 1000000000,
+    "host_writes": 3000000000,
+    "controller_busy_time": 500000,
+    "power_cycles": 12000,
+    "power_on_hours": 42000,
+    "unsafe_shutdowns": 8000,
+    "media_errors": 17,
+    "num_err_log_entries": 150,
+    "warning_temp_time": 300,
+    "critical_comp_time": 60
+  }
+}

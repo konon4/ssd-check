@@ -1,0 +1,29 @@
+{
+  "device": {"name": "/dev/disk9", "type": "nvme", "protocol": "NVMe"},
+  "model_name": "SAMSUNG MZVLB512HAJQ-00000",
+  "serial_number": "S3TNNF0M500001",
+  "firmware_version": "EXA7301Q",
+  "nvme_total_capacity": 512110190592,
+  "nvme_version": {"string": "1.3"},
+  "smart_status": {"passed": true},
+  "temperature": {"current": 55, "warning": 82, "critical": 85},
+  "nvme_smart_health_information_log": {
+    "critical_warning": 0,
+    "temperature": 55,
+    "available_spare": 15,
+    "available_spare_threshold": 10,
+    "percentage_used": 62,
+    "data_units_read": 900000000,
+    "data_units_written": 1200000000,
+    "host_reads": 4500000000,
+    "host_writes": 2800000000,
+    "controller_busy_time": 120000,
+    "power_cycles": 3500,
+    "power_on_hours": 18000,
+    "unsafe_shutdowns": 2400,
+    "media_errors": 0,
+    "num_err_log_entries": 3,
+    "warning_temp_time": 0,
+    "critical_comp_time": 0
+  }
+}

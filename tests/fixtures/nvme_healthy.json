@@ -1,0 +1,29 @@
+{
+  "device": {"name": "/dev/disk7", "type": "nvme", "protocol": "NVMe"},
+  "model_name": "CT4000P310SSD8",
+  "serial_number": "252250C1AD1B",
+  "firmware_version": "V8CR010",
+  "nvme_total_capacity": 4000787030016,
+  "nvme_version": {"string": "1.4"},
+  "smart_status": {"passed": true},
+  "temperature": {"current": 41, "warning": 86, "critical": 88},
+  "nvme_smart_health_information_log": {
+    "critical_warning": 0,
+    "temperature": 41,
+    "available_spare": 100,
+    "available_spare_threshold": 5,
+    "percentage_used": 0,
+    "data_units_read": 2024418,
+    "data_units_written": 7787966,
+    "host_reads": 24148416,
+    "host_writes": 17912105,
+    "controller_busy_time": 308,
+    "power_cycles": 163,
+    "power_on_hours": 143,
+    "unsafe_shutdowns": 10,
+    "media_errors": 0,
+    "num_err_log_entries": 0,
+    "warning_temp_time": 0,
+    "critical_comp_time": 0
+  }
+}
