@@ -1,4 +1,5 @@
 """Unit tests for pure helpers: classify, _capacity_bytes, _raw_device, human_bytes."""
+
 from __future__ import annotations
 
 
@@ -6,9 +7,9 @@ def test_human_bytes(sc):
     assert sc.human_bytes(0) == "0 B"
     assert sc.human_bytes(512) == "512 B"
     assert sc.human_bytes(1024) == "1.0 KB"
-    assert sc.human_bytes(1024 ** 2) == "1.0 MB"
-    assert sc.human_bytes(1024 ** 3) == "1.0 GB"
-    assert sc.human_bytes(4 * 1024 ** 4) == "4.0 TB"
+    assert sc.human_bytes(1024**2) == "1.0 MB"
+    assert sc.human_bytes(1024**3) == "1.0 GB"
+    assert sc.human_bytes(4 * 1024**4) == "4.0 TB"
 
 
 def test_raw_device(sc):

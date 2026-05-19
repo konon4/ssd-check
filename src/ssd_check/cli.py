@@ -1,11 +1,9 @@
-#!/usr/bin/env python3
 """SSD health check tool — SMART readout + optional tests for external drives."""
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import plistlib
 import shutil
 import subprocess
@@ -110,7 +108,9 @@ def list_disks(include_internal: bool = False) -> list[DiskInfo]:
 
 def select_disk(disks: list[DiskInfo]) -> DiskInfo | None:
     if not disks:
-        console.print("[yellow]No external disks found.[/yellow] Use --allow-internal to include system drive.")
+        console.print(
+            "[yellow]No external disks found.[/yellow] Use --allow-internal to include system drive."
+        )
         return None
     if len(disks) == 1:
         d = disks[0]
@@ -135,7 +135,11 @@ def smart_fetch(device: str) -> dict[str, Any]:
             continue
         # smartctl returns JSON even on error; check if we got real data
         if "device" in data and data.get("device", {}).get("type"):
-            if "smart_status" in data or "nvme_smart_health_information_log" in data or "ata_smart_attributes" in data:
+            if (
+                "smart_status" in data
+                or "nvme_smart_health_information_log" in data
+                or "ata_smart_attributes" in data
+            ):
                 return data
     # Final fallback — return last parsed even if incomplete
     try:
@@ -150,7 +154,9 @@ def colorize(value: Any, level: str) -> Text:
     return Text(str(value), style=level)
 
 
-def classify(value: float | None, yellow_at: float | None, red_at: float | None, higher_is_worse: bool = True) -> str:
+def classify(
+    value: float | None, yellow_at: float | None, red_at: float | None, higher_is_worse: bool = True
+) -> str:
     if value is None:
         return DIM
     if higher_is_worse:
@@ -170,10 +176,16 @@ def classify(value: float | None, yellow_at: float | None, red_at: float | None,
 def _capacity_bytes(data: dict[str, Any]) -> int:
     """Extract capacity from smartctl JSON across NVMe/ATA formats."""
     candidates = [
-        data.get("user_capacity", {}).get("bytes") if isinstance(data.get("user_capacity"), dict) else None,
+        data.get("user_capacity", {}).get("bytes")
+        if isinstance(data.get("user_capacity"), dict)
+        else None,
         data.get("nvme_total_capacity"),
-        data.get("nvme_namespaces", [{}])[0].get("size", {}).get("bytes") if data.get("nvme_namespaces") else None,
-        data.get("nvme_namespaces", [{}])[0].get("capacity", {}).get("bytes") if data.get("nvme_namespaces") else None,
+        data.get("nvme_namespaces", [{}])[0].get("size", {}).get("bytes")
+        if data.get("nvme_namespaces")
+        else None,
+        data.get("nvme_namespaces", [{}])[0].get("capacity", {}).get("bytes")
+        if data.get("nvme_namespaces")
+        else None,
     ]
     for c in candidates:
         if c:
@@ -194,7 +206,12 @@ def render_identity(data: dict[str, Any], fallback_size: int = 0) -> None:
         ("Firmware", data.get("firmware_version")),
         ("Capacity", human_bytes(cap) if cap else None),
         ("Interface", data.get("device", {}).get("protocol")),
-        ("Form factor", data.get("form_factor", {}).get("name") if isinstance(data.get("form_factor"), dict) else None),
+        (
+            "Form factor",
+            data.get("form_factor", {}).get("name")
+            if isinstance(data.get("form_factor"), dict)
+            else None,
+        ),
         ("Rotation rate", rotation_str),
     ]
     if "nvme_version" in data:
@@ -233,7 +250,23 @@ def render_nvme_highlights(data: dict[str, Any], triggers: list[str]) -> None:
     t.add_column("Status")
 
     def add(metric: str, value: Any, level: str, note: str = ""):
-        t.add_row(metric, str(value), Text(("✓" if level == GREEN else "!" if level == YELLOW else "✗" if level == RED else "?") + (f" {note}" if note else ""), style=level))
+        t.add_row(
+            metric,
+            str(value),
+            Text(
+                (
+                    "✓"
+                    if level == GREEN
+                    else "!"
+                    if level == YELLOW
+                    else "✗"
+                    if level == RED
+                    else "?"
+                )
+                + (f" {note}" if note else ""),
+                style=level,
+            ),
+        )
 
     lvl = GREEN if smart_pass else RED
     add("Overall SMART", "PASSED" if smart_pass else "FAILED", lvl)
@@ -257,7 +290,9 @@ def render_nvme_highlights(data: dict[str, Any], triggers: list[str]) -> None:
         triggers.append(f"SSD wear: {pct_used}% used")
 
     if spare is not None:
-        lvl = classify(spare, spare_thr + 15 if spare_thr else 20, spare_thr or 5, higher_is_worse=False)
+        lvl = classify(
+            spare, spare_thr + 15 if spare_thr else 20, spare_thr or 5, higher_is_worse=False
+        )
         add("Available Spare", f"{spare}% (threshold {spare_thr}%)", lvl)
         if lvl == RED:
             triggers.append(f"Available Spare {spare}% ≤ threshold")
@@ -306,8 +341,6 @@ def render_ata_highlights(data: dict[str, Any], triggers: list[str]) -> None:
     pending = raw(197)
     uncorr = raw(198)
     reallocated_events = raw(196)
-    wear_177 = raw(177)
-    wear_231 = raw(231)
     upl = raw(174)
     e2e = raw(184)
     rep_unc = raw(187)
@@ -328,7 +361,14 @@ def render_ata_highlights(data: dict[str, Any], triggers: list[str]) -> None:
     t.add_column("Status")
 
     def add(m, v, lvl):
-        t.add_row(m, str(v), Text("✓" if lvl == GREEN else "!" if lvl == YELLOW else "✗" if lvl == RED else "?", style=lvl))
+        t.add_row(
+            m,
+            str(v),
+            Text(
+                "✓" if lvl == GREEN else "!" if lvl == YELLOW else "✗" if lvl == RED else "?",
+                style=lvl,
+            ),
+        )
 
     lvl = GREEN if smart_pass else RED
     add("Overall SMART", "PASSED" if smart_pass else "FAILED", lvl)
@@ -422,9 +462,18 @@ def render_raw(data: dict[str, Any]) -> None:
 
 def render_verdict(triggers: list[str]) -> None:
     if not triggers:
-        console.print(Panel("[green bold]✅ Drive is healthy — all key metrics within normal range[/green bold]", title="Verdict"))
+        console.print(
+            Panel(
+                "[green bold]✅ Drive is healthy — all key metrics within normal range[/green bold]",
+                title="Verdict",
+            )
+        )
         return
-    critical = [t for t in triggers if any(w in t.lower() for w in ("failed", "pending", "uncorrectable", "critical"))]
+    critical = [
+        t
+        for t in triggers
+        if any(w in t.lower() for w in ("failed", "pending", "uncorrectable", "critical"))
+    ]
     style = "red bold" if critical else "yellow bold"
     prefix = "❌ Do not buy / serious issues:" if critical else "⚠️  Warnings:"
     body = f"[{style}]{prefix}[/{style}]\n" + "\n".join(f"  • {t}" for t in triggers)
@@ -457,8 +506,10 @@ class RunSummary:
 
 def _render_combined_summary(disk: DiskInfo, s: RunSummary) -> None:
     red_words = ("failed", "pending", "uncorrectable", "critical", "bad")
-    has_red = (not s.smart_passed) or s.selftest == "failed" or any(
-        any(w in t.lower() for w in red_words) for t in s.smart_triggers
+    has_red = (
+        (not s.smart_passed)
+        or s.selftest == "failed"
+        or any(any(w in t.lower() for w in red_words) for t in s.smart_triggers)
     )
     has_yellow = bool(s.smart_triggers) and not has_red
 
@@ -502,7 +553,9 @@ def run_all_except_full(disk: DiskInfo) -> None:
     _render_combined_summary(disk, RunSummary(triggers, smart_passed, selftest, bench))
 
 
-def _report_self_test_result(device: str, log: dict[str, Any], is_nvme: bool, before: dict[str, int] | None = None) -> str:
+def _report_self_test_result(
+    device: str, log: dict[str, Any], is_nvme: bool, before: dict[str, int] | None = None
+) -> str:
     """Print and return status: 'passed' | 'failed' | 'inferred' | 'unknown'.
     Fallback 1: smartctl text output. Fallback 2: diff SMART error counters before/after."""
     latest = None
@@ -521,7 +574,9 @@ def _report_self_test_result(device: str, log: dict[str, Any], is_nvme: bool, be
         if tbl:
             latest = tbl[0]
             status = latest.get("status", {})
-            passed = status.get("passed", False) or "without error" in status.get("string", "").lower()
+            passed = (
+                status.get("passed", False) or "without error" in status.get("string", "").lower()
+            )
             res_str = status.get("string", "?")
 
     if latest is not None and passed is not None:
@@ -562,7 +617,9 @@ def _report_self_test_result(device: str, log: dict[str, Any], is_nvme: bool, be
         if not still_passed:
             msg.append("SMART overall now FAILED")
         if grew_errors:
-            msg.append(f"errors grew: media +{deltas['media_errors']}, log +{deltas['num_err_log_entries']}")
+            msg.append(
+                f"errors grew: media +{deltas['media_errors']}, log +{deltas['num_err_log_entries']}"
+            )
         if crit_now:
             msg.append(f"critical_warning now 0x{after['critical_warning']:02x}")
         console.print(f"[red bold]❌ Problem detected:[/red bold] {'; '.join(msg)}")
@@ -619,7 +676,9 @@ def short_self_test(device: str) -> str:
                     status = latest.get("status", {}).get("string", "")
                     console.print(f"  {status}")
                     if "in progress" not in status.lower() and "remaining" not in status.lower():
-                        return _report_self_test_result(device, ata_log, is_nvme=False, before=before)
+                        return _report_self_test_result(
+                            device, ata_log, is_nvme=False, before=before
+                        )
     except KeyboardInterrupt:
         console.print("[dim]Stopped polling — test continues on device.[/dim]")
         return "unknown"
@@ -628,7 +687,7 @@ def short_self_test(device: str) -> str:
 def _raw_device(device: str) -> str:
     """/dev/diskN → /dev/rdiskN (raw char device, bypasses buffer cache)."""
     if device.startswith("/dev/disk"):
-        return "/dev/r" + device[len("/dev/"):]
+        return "/dev/r" + device[len("/dev/") :]
     return device
 
 
@@ -644,20 +703,30 @@ def benchmark(device: str, gb: int = 8, streams: int = 4) -> float | None:
     t0 = time.time()
     for i in range(streams):
         offset_mb = i * per_stream_mb
-        procs.append(subprocess.Popen(
-            [
-                "sudo", "dd", f"if={raw}", "of=/dev/null",
-                "bs=1m", f"count={per_stream_mb}", f"iseek={offset_mb}",
-            ],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        ))
+        procs.append(
+            subprocess.Popen(
+                [
+                    "sudo",
+                    "dd",
+                    f"if={raw}",
+                    "of=/dev/null",
+                    "bs=1m",
+                    f"count={per_stream_mb}",
+                    f"iseek={offset_mb}",
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        )
     rcs = [p.wait() for p in procs]
     dt = time.time() - t0
     if any(rc != 0 for rc in rcs):
         console.print(f"[red]dd failed (return codes: {rcs})[/red]")
         return None
     mb_s = (gb * 1024) / dt
-    console.print(f"[bold]~{mb_s:.0f} MB/s[/bold] aggregate ({gb} GB in {dt:.2f}s, {streams} streams)")
+    console.print(
+        f"[bold]~{mb_s:.0f} MB/s[/bold] aggregate ({gb} GB in {dt:.2f}s, {streams} streams)"
+    )
     console.print(
         "[dim]Note: macOS dd via /dev/rdisk is not the best benchmark tool. "
         "For definitive numbers use Blackmagic Disk Speed Test or `fio`.[/dim]"
@@ -674,7 +743,9 @@ def full_read(device: str, size_bytes: int, streams: int = 4) -> None:
     # empirical estimate: parallel read through TB3 bridge ~1.5-2 GB/s
     est_gbs = 1.5
     est_min = (gb / est_gbs) / 60 if gb else 0
-    prompt = f"Full read of {raw} (~{gb:.0f} GB, ETA ≈ {est_min:.0f} min at ~{est_gbs} GB/s)? Read-only."
+    prompt = (
+        f"Full read of {raw} (~{gb:.0f} GB, ETA ≈ {est_min:.0f} min at ~{est_gbs} GB/s)? Read-only."
+    )
     if not questionary.confirm(prompt, default=False).ask():
         return
 
@@ -684,8 +755,10 @@ def full_read(device: str, size_bytes: int, streams: int = 4) -> None:
 
     chunk = 4 * 1024 * 1024  # 4 MiB per read
     region_size = size_bytes // streams
-    boundaries = [(i * region_size, (i + 1) * region_size if i < streams - 1 else size_bytes)
-                  for i in range(streams)]
+    boundaries = [
+        (i * region_size, (i + 1) * region_size if i < streams - 1 else size_bytes)
+        for i in range(streams)
+    ]
 
     total_read = 0
     errors_log: list[tuple[int, str]] = []
@@ -822,11 +895,20 @@ def interactive_actions(disk: DiskInfo) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description="SSD health check (SMART + optional tests)")
     ap.add_argument("device", nargs="?", help="/dev/diskN (if omitted — interactive menu)")
-    ap.add_argument("--allow-internal", action="store_true", help="Show internal system drive in menu")
-    ap.add_argument("--list", action="store_true", dest="list_only",
-                    help="List enumerated disks and exit (no sudo/smartctl needed)")
-    ap.add_argument("--run-all", action="store_true",
-                    help="Run SMART + self-test + benchmark without interactive menu")
+    ap.add_argument(
+        "--allow-internal", action="store_true", help="Show internal system drive in menu"
+    )
+    ap.add_argument(
+        "--list",
+        action="store_true",
+        dest="list_only",
+        help="List enumerated disks and exit (no sudo/smartctl needed)",
+    )
+    ap.add_argument(
+        "--run-all",
+        action="store_true",
+        help="Run SMART + self-test + benchmark without interactive menu",
+    )
     args = ap.parse_args()
 
     if args.list_only:
@@ -844,8 +926,17 @@ def main() -> None:
         disks = list_disks(include_internal=True)
         disk = next((d for d in disks if d.device == args.device), None)
         if not disk:
-            console.print(f"[yellow]Device {args.device} not found in diskutil; querying anyway[/yellow]")
-            disk = DiskInfo(device=args.device, model="?", size_bytes=0, protocol="?", internal=False, removable=False)
+            console.print(
+                f"[yellow]Device {args.device} not found in diskutil; querying anyway[/yellow]"
+            )
+            disk = DiskInfo(
+                device=args.device,
+                model="?",
+                size_bytes=0,
+                protocol="?",
+                internal=False,
+                removable=False,
+            )
     else:
         disks = list_disks(include_internal=args.allow_internal)
         disk = select_disk(disks)

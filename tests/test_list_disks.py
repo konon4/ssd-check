@@ -1,8 +1,8 @@
 """Test list_disks() with a synthetic diskutil response (3 disks)."""
+
 from __future__ import annotations
 
 import plistlib
-import subprocess
 from types import SimpleNamespace
 
 
@@ -13,21 +13,33 @@ def _make_stdout(obj) -> str:
 def test_list_disks_three_entries(sc, monkeypatch):
     list_out = _make_stdout({"WholeDisks": ["disk0", "disk4", "disk7"]})
     info_map = {
-        "disk0": _make_stdout({
-            "Internal": True, "RemovableMedia": False,
-            "IORegistryEntryName": "APPLE SSD AP1024Z Media",
-            "TotalSize": 1_000_555_581_440, "BusProtocol": "Apple Fabric",
-        }),
-        "disk4": _make_stdout({
-            "Internal": False, "RemovableMedia": False,
-            "IORegistryEntryName": "Samsung Portable SSD T7",
-            "TotalSize": 2_000_398_934_016, "BusProtocol": "USB",
-        }),
-        "disk7": _make_stdout({
-            "Internal": False, "RemovableMedia": False,
-            "IORegistryEntryName": "CT4000P310SSD8 Media",
-            "TotalSize": 4_000_787_030_016, "BusProtocol": "PCI-Express",
-        }),
+        "disk0": _make_stdout(
+            {
+                "Internal": True,
+                "RemovableMedia": False,
+                "IORegistryEntryName": "APPLE SSD AP1024Z Media",
+                "TotalSize": 1_000_555_581_440,
+                "BusProtocol": "Apple Fabric",
+            }
+        ),
+        "disk4": _make_stdout(
+            {
+                "Internal": False,
+                "RemovableMedia": False,
+                "IORegistryEntryName": "Samsung Portable SSD T7",
+                "TotalSize": 2_000_398_934_016,
+                "BusProtocol": "USB",
+            }
+        ),
+        "disk7": _make_stdout(
+            {
+                "Internal": False,
+                "RemovableMedia": False,
+                "IORegistryEntryName": "CT4000P310SSD8 Media",
+                "TotalSize": 4_000_787_030_016,
+                "BusProtocol": "PCI-Express",
+            }
+        ),
     }
 
     def fake_run(cmd, check=False, capture=True):
@@ -53,9 +65,14 @@ def test_list_disks_three_entries(sc, monkeypatch):
 
 
 def test_disk_label_marks_internal(sc):
-    d = sc.DiskInfo(device="/dev/disk0", model="Internal SSD",
-                    size_bytes=1_000_000_000_000, protocol="Apple Fabric",
-                    internal=True, removable=False)
+    d = sc.DiskInfo(
+        device="/dev/disk0",
+        model="Internal SSD",
+        size_bytes=1_000_000_000_000,
+        protocol="Apple Fabric",
+        internal=True,
+        removable=False,
+    )
     label = d.label()
     assert "INTERNAL" in label
     assert "/dev/disk0" in label

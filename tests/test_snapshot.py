@@ -1,4 +1,5 @@
 """Snapshot tests: ensure rendered output contains expected sections and metric names."""
+
 from __future__ import annotations
 
 from tests.conftest import load_fixture
@@ -58,8 +59,14 @@ def test_raw_nvme_log_prints_all_fields(sc, recording_console):
     data = load_fixture("nvme_healthy.json")
     sc.render_raw(data)
     out = recording_console.export_text()
-    for key in ["critical_warning", "percentage_used", "available_spare",
-                "media_errors", "unsafe_shutdowns", "power_cycles"]:
+    for key in [
+        "critical_warning",
+        "percentage_used",
+        "available_spare",
+        "media_errors",
+        "unsafe_shutdowns",
+        "power_cycles",
+    ]:
         assert key in out
 
 

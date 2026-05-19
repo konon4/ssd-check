@@ -1,13 +1,14 @@
 """Ensure all critical SATA SMART attribute IDs are referenced in render_ata_highlights.
 If someone removes support for an attribute, this test fails."""
+
 from __future__ import annotations
 
 from pathlib import Path
 
 REQUIRED_SATA_IDS = [
-    5,    # Reallocated_Sector_Ct
-    9,    # Power_On_Hours
-    12,   # Power_Cycle_Count
+    5,  # Reallocated_Sector_Ct
+    9,  # Power_On_Hours
+    12,  # Power_Cycle_Count
     174,  # Unexpect_Power_Loss_Ct
     177,  # Wear_Leveling_Count
     184,  # End-to-End_Error
@@ -21,14 +22,17 @@ REQUIRED_SATA_IDS = [
 ]
 
 
+CLI_SOURCE = Path(__file__).resolve().parent.parent / "src" / "ssd_check" / "cli.py"
+
+
 def test_all_required_sata_ids_referenced():
     """Each required SATA attribute must be referenced either via raw(ID) /
     attrs.get(ID) or via its top-level smartctl JSON path (temp/POH/cycles)."""
-    src = (Path(__file__).resolve().parent.parent / "ssd-check.py").read_text()
+    src = CLI_SOURCE.read_text()
     top_level_paths = {
-        9: 'power_on_time',       # hours via top-level power_on_time.hours
-        12: 'power_cycle_count',  # top-level power_cycle_count
-        194: '"current"',          # top-level temperature.current
+        9: "power_on_time",  # hours via top-level power_on_time.hours
+        12: "power_cycle_count",  # top-level power_cycle_count
+        194: '"current"',  # top-level temperature.current
     }
     missing = []
     for aid in REQUIRED_SATA_IDS:
@@ -43,7 +47,7 @@ def test_all_required_sata_ids_referenced():
 
 def test_required_nvme_fields_referenced():
     """Critical NVMe health log fields must be read in render_nvme_highlights."""
-    src = (Path(__file__).resolve().parent.parent / "ssd-check.py").read_text()
+    src = CLI_SOURCE.read_text()
     required = [
         "critical_warning",
         "percentage_used",

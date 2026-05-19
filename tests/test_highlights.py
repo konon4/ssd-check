@@ -1,4 +1,5 @@
 """Per-fixture tests: render highlights, assert expected triggers emitted."""
+
 from __future__ import annotations
 
 from tests.conftest import load_fixture
@@ -16,6 +17,7 @@ def _collect(sc, recording_console, fixture_name: str) -> list[str]:
 
 # ── NVMe ─────────────────────────────────────────────────────────────────
 
+
 def test_nvme_healthy_no_triggers(sc, recording_console):
     triggers = _collect(sc, recording_console, "nvme_healthy.json")
     assert triggers == [], f"Healthy NVMe should emit no triggers, got: {triggers}"
@@ -31,13 +33,16 @@ def test_nvme_worn_triggers(sc, recording_console):
 def test_nvme_failing_triggers(sc, recording_console):
     triggers = _collect(sc, recording_console, "nvme_failing.json")
     joined = " ".join(triggers).lower()
-    assert "smart" in joined and "failed" in joined, f"Expected SMART FAILED trigger, got: {triggers}"
+    assert "smart" in joined and "failed" in joined, (
+        f"Expected SMART FAILED trigger, got: {triggers}"
+    )
     assert "critical warning" in joined, f"Expected critical warning, got: {triggers}"
     assert "media errors" in joined, f"Expected media errors, got: {triggers}"
     assert "spare" in joined, f"Expected available-spare trigger, got: {triggers}"
 
 
 # ── ATA/SATA ─────────────────────────────────────────────────────────────
+
 
 def test_ata_healthy_no_triggers(sc, recording_console):
     triggers = _collect(sc, recording_console, "ata_healthy.json")
@@ -59,6 +64,6 @@ def test_ata_failing_triggers(sc, recording_console):
     assert "smart" in joined and "failed" in joined
     assert "pending sectors" in joined and "bad" in joined
     assert "uncorrectable sectors" in joined
-    assert "reported uncorrectable" in joined       # attr 187
-    assert "udma crc" in joined                      # attr 199
-    assert "end-to-end" in joined                    # attr 184
+    assert "reported uncorrectable" in joined  # attr 187
+    assert "udma crc" in joined  # attr 199
+    assert "end-to-end" in joined  # attr 184

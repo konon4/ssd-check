@@ -1,4 +1,5 @@
 """Tests for render_verdict() output."""
+
 from __future__ import annotations
 
 
