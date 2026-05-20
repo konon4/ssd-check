@@ -31,5 +31,5 @@ Initial public release.
 - GitHub Actions release workflow: PyPI publication via Trusted Publishing on `v*` tags, with GitHub release artefacts.
 - Dependabot (pip + github-actions, weekly).
 
-[Unreleased]: https://github.com/USERNAME/ssd-check/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/USERNAME/ssd-check/releases/tag/v0.1.0
+[Unreleased]: https://github.com/konon4/ssd-check/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/konon4/ssd-check/releases/tag/v0.1.0

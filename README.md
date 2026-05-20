@@ -2,7 +2,7 @@
 
 > **SSD health check for macOS — before you Venmo the eBay seller.**
 
-[![CI](https://github.com/USERNAME/ssd-check/actions/workflows/ci.yml/badge.svg)](https://github.com/USERNAME/ssd-check/actions/workflows/ci.yml)
+[![CI](https://github.com/konon4/ssd-check/actions/workflows/ci.yml/badge.svg)](https://github.com/konon4/ssd-check/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/ssd-check.svg)](https://pypi.org/project/ssd-check/)
 [![Python versions](https://img.shields.io/pypi/pyversions/ssd-check.svg)](https://pypi.org/project/ssd-check/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -38,7 +38,7 @@ If the verdict is ✅, the drive is good. If ⚠️, read the listed triggers �
 
 ### Homebrew (recommended on macOS)
 ```sh
-brew tap USERNAME/tap
+brew tap konon4/tap
 brew install ssd-check
 ```
 
@@ -49,7 +49,7 @@ pipx install ssd-check
 
 ### From source
 ```sh
-git clone https://github.com/USERNAME/ssd-check
+git clone https://github.com/konon4/ssd-check
 cd ssd-check
 pip install -e .
 brew install smartmontools  # external dependency

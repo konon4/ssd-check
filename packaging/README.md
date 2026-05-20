@@ -16,9 +16,9 @@ Releases are published automatically from `.github/workflows/release.yml` on a `
 
 ## Homebrew tap
 
-Brew formulas live in a separate repository named `homebrew-tap` (so that `brew tap USERNAME/tap` resolves correctly). To bootstrap:
+Brew formulas live in a separate repository named `homebrew-tap` (so that `brew tap konon4/tap` resolves correctly). To bootstrap:
 
-1. Create a public repo `USERNAME/homebrew-tap` on GitHub.
+1. Create a public repo `konon4/homebrew-tap` on GitHub.
 2. Copy `Formula/ssd-check.rb` from this folder into the root of that repo, under `Formula/ssd-check.rb`.
 3. After the first PyPI release, fill in the `sha256` of the sdist and each Python dependency's sdist. The fastest way is `brew install pypi-resources` or run:
    ```sh
@@ -26,10 +26,10 @@ Brew formulas live in a separate repository named `homebrew-tap` (so that `brew 
    poet -f ssd-check >> Formula/ssd-check.rb
    ```
    then merge the generated `resource` blocks into the formula stub here.
-4. `brew tap USERNAME/tap && brew install --build-from-source ssd-check` to verify locally.
+4. `brew tap konon4/tap && brew install --build-from-source ssd-check` to verify locally.
 5. Push the tap repo. End users now run:
    ```sh
-   brew tap USERNAME/tap
+   brew tap konon4/tap
    brew install ssd-check
    ```
 

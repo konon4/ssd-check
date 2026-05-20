@@ -4,7 +4,7 @@
 # `Formula/ssd-check.rb`, run `brew bump-formula-pr` (or hand-update url+sha256
 # after each PyPI release), and users install with:
 #
-#   brew tap USERNAME/tap
+#   brew tap konon4/tap
 #   brew install ssd-check
 #
 # After the first PyPI release, regenerate `url` + `sha256` from the new sdist:
@@ -15,7 +15,7 @@ class SsdCheck < Formula
   include Language::Python::Virtualenv
 
   desc "SMART-driven SSD health vetting tool for macOS — before you buy used"
-  homepage "https://github.com/USERNAME/ssd-check"
+  homepage "https://github.com/konon4/ssd-check"
   url "https://files.pythonhosted.org/packages/source/s/ssd-check/ssd_check-0.1.0.tar.gz"
   sha256 "REPLACE_WITH_RELEASE_ARTIFACT_SHA256"
   license "MIT"

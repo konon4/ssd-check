@@ -5,7 +5,7 @@ Bug reports, vendor SMART fixtures and PRs are all welcome.
 ## Dev setup
 
 ```sh
-git clone https://github.com/USERNAME/ssd-check
+git clone https://github.com/konon4/ssd-check
 cd ssd-check
 python -m venv .venv
 source .venv/bin/activate
